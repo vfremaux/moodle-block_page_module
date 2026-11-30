@@ -28,3 +28,7 @@ A page module is only rendered on effective page format course pages (pagetype c
 Increment 4.5.0010 (2025120100)
 ===================================
 Unpublished pages and low power roles : the current page may be missing (no visible page for the user), the protected page test no more fails on a null page. Calls the format_page memory guard so a runaway request ends with a readable call chain.
+
+Increment 4.5.0013 (2026113000)
+===================================
+Vanilla Moodle (no core patch) : the page section is only forced into the course module info (cm_info::$section, used to evaluate the availability in the page section) when the format_page core patch of lib/modinfolib.php is installed. Without it, core refused the change with a debugging message on every page module display (and failed the unit tests). Requires format_page 4.5.0037 (format_page_core_patched()).

@@ -34,6 +34,7 @@ use format_page\block_scope;
 
 require_once($CFG->dirroot.'/blocks/page_module/lib.php');
 require_once($CFG->dirroot.'/lib/completionlib.php');
+require_once($CFG->dirroot.'/course/format/page/lib.php');
 
 /**
  * Block class definition
@@ -391,7 +392,8 @@ class block_page_module extends block_base {
              * it is used in the page module instance.
              */
             $pagesection = $this->coursepage->get_pagesection();
-            if ($pagesection) {
+            if ($pagesection && format_page_core_patched('cmsection')) {
+                // Without the core patch, cm_info refuses (with a debugging message) any property change.
                 $mod->section = $pagesection->id;
             }
 
