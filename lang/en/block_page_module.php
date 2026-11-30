@@ -23,30 +23,30 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL
  */
 
-// Capabilities.
-$string['page_module:addinstance'] = 'Can add an instance';
-
-// Privacy.
-$string['privacy:metadata'] = 'The Page Module block does not store any personal data about any user.';
-
+$string['addtoindividualisation'] = 'Add to individualisation board';
 $string['blockname'] = 'Page module';
-$string['pluginname'] = 'Page module';
+$string['changeview'] = 'Change the activity layout';
+$string['chooseview'] = 'Choose the activity layout';
+$string['configdefaultviewstandard'] = 'If checked, new activities will be added in course using the standard moodle course module apparence (link).';
+$string['configindividualizewithtimes'] = 'Checking this box will activate the switch on and switch off instants of modules being individualized';
+$string['configpageindividualisationfeature'] = 'Checking this box will actviate the individualization feature of the flexipage format. The individualization feature allows activating and disabling individually course modules for each user, and can schedule ih time the apparition or hiding of activties.';
+$string['configshowactivityname'] = 'If enabled, activity name will be shown as block\'s title';
+$string['configshowactivitynamedefault'] = 'Is the activity name shown as block title in a page module (default value)';
+$string['copymodule'] = 'Duplicate module';
+$string['defaultpageview'] = 'Default page widget';
+$string['defaultviewstandard'] = 'Use standard default view';
 $string['displayerror'] = 'An error occured in displaying this module.';
 $string['displaymodule'] = 'Display module';
 $string['editmodule'] = 'Edit module settings';
-$string['copymodule'] = 'Duplicate module';
-$string['linkview'] = 'Default view (link)';
-$string['changeview'] = 'Change the activity layout';
-$string['chooseview'] = 'Choose the activity layout';
-$string['defaultpageview'] = 'Default page widget';
 $string['emptyview'] = 'This view seems empty, probably because needing some contextual data to have a printable content.';
-$string['pageindividualisationfeature'] = 'Individualization';
-$string['configpageindividualisationfeature'] = 'Checking this box will actviate the individualization feature of the flexipage format. The individualization feature allows activating and disabling individually course modules for each user, and can schedule ih time the apparition or hiding of activties.';
-$string['configshowactivitynamedefault'] = 'Is the activity name shown as block title in a page module (default value)';
 $string['individualizewithtimes'] = 'Time scheduling of modules';
-$string['configindividualizewithtimes'] = 'Checking this box will activate the switch on and switch off instants of modules being individualized';
+$string['internalerrorlostmodule'] = 'Something is wrong with this course module and could not be repaired. You should delete this block and try to set it once more.';
+$string['linkview'] = 'Default view (link)';
+$string['page_module:addinstance'] = 'Can add an instance';
+$string['page_module_settings'] = 'Page Module block Settings';
+$string['pageindividualisationfeature'] = 'Individualization';
+$string['pluginname'] = 'Page module';
+$string['pluginname_help'] = 'A special block used by page format and cannot be directly used in courses.';
+$string['privacy:metadata'] = 'The Page Module block does not store any personal data about any user.';
 $string['showactivityname'] = 'Show activity name';
 $string['showactivitynamedefault'] = 'Show activity name (default)';
-$string['configshowactivityname'] = 'If enabled, activity name will be shown as block\'s title';
-$string['page_module_settings'] = 'Page Module block Settings';
-$string['internalerrorlostmodule'] = 'Something is wrong with this course module and could not be repaired. You should delete this block and try to set it once more.';
