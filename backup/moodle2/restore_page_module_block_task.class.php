@@ -22,6 +22,7 @@
  * @copyright   2016 onwards Valery Fremaux (valery.fremaux@gmail.com)
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
@@ -38,7 +39,6 @@ require_once($CFG->dirroot.'/blocks/page_module/backup/moodle2/restore_page_modu
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class restore_page_module_block_task extends restore_block_task {
-
     /**
      * No settings.
      */
@@ -141,7 +141,7 @@ class restore_page_module_block_task extends restore_block_task {
             $bi = $DB->get_record('block_instances', ['id' => $blockid]);
 
             // Adjust the serialized configdata->cmid to the actualized course module.
-            $config = unserialize(base64_decode($bi->configdata ?? ''));
+            $config = unserialize_object(base64_decode($bi->configdata ?? ''));
             if (is_object($config) && !empty($config->cmid)) {
                 $config->cmid = $this->get_mappingid('course_module', $config->cmid);
                 // Serialize back the configdata.

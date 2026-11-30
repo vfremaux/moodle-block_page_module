@@ -25,6 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 require_once($CFG->dirroot.'/blocks/page_module/backup/moodle2/backup_page_module_stepslib.php'); // We have structure steps.
 
 /**
@@ -34,7 +38,6 @@ require_once($CFG->dirroot.'/blocks/page_module/backup/moodle2/backup_page_modul
  * TODO: Finish phpdocs
  */
 class backup_page_module_block_task extends backup_block_task {
-
     /**
      * Settings for backup.
      */
