@@ -58,10 +58,8 @@ function block_page_module_init($cmid) {
     $baseurl = '';
 
     if (!$page) {
-        include_once($CFG->dirroot.'/course/format/page/classes/page.class.php');
-
         if (!$page = course_page::get_current_page()) {
-            $page = new stdClass;
+            $page = new stdClass();
             $page->id = 0;
         }
 
@@ -240,8 +238,10 @@ function block_page_module_hook($moduleview, $method, $args = []) {
      * get a default format_page implementation in page format (f.e. for moodle core modules
      * that do not know anything about paged format).
      */
-    $paths = [$CFG->dirroot."/mod/{$module}/pageitem{$view}.php" => "{$module}{$view}_$method",
-                   $CFG->dirroot."/course/format/page/plugins/{$module}{$view}.php" => "{$module}{$view}_$method"];
+    $paths = [
+        $CFG->dirroot."/mod/{$module}/pageitem{$view}.php" => "{$module}{$view}_$method",
+        $CFG->dirroot."/course/format/page/plugins/{$module}{$view}.php" => "{$module}{$view}_$method",
+    ];
 
     foreach ($paths as $path => $function) {
         if (file_exists($path)) {
@@ -273,8 +273,22 @@ function block_page_module_hook($moduleview, $method, $args = []) {
  * This function allows the tool_dbcleaner to register integrity checks
  */
 function block_page_module_dbcleaner_add_keys() {
-    $keys = [['block_page_module_access', 'cmid', 'format_page_items', 'id', ''],
-                  ['block_page_module_access', 'userid', 'user', 'id', '']];
+    $keys = [
+        [
+            'block_page_module_access',
+            'cmid',
+            'format_page_items',
+            'id',
+            '',
+        ],
+        [
+            'block_page_module_access',
+            'userid',
+            'user',
+            'id',
+            '',
+        ],
+    ];
 
     return $keys;
 }

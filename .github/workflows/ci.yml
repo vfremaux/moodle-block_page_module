@@ -63,6 +63,7 @@ jobs:
 
       - name: Add plugin dependencies
         run: |
+          moodle-plugin-ci add-plugin --branch ${{ matrix.moodle-branch }} vfremaux/moodle-local_aplcore
           moodle-plugin-ci add-plugin --branch ${{ matrix.moodle-branch }} vfremaux/moodle-format_page
 
       - name: Install moodle-plugin-ci
@@ -189,6 +190,7 @@ jobs:
 
       - name: Add plugin dependencies
         run: |
+          moodle-plugin-ci add-plugin --branch ${{ matrix.moodle-branch }} vfremaux/moodle-local_aplcore
           moodle-plugin-ci add-plugin --branch ${{ matrix.moodle-branch }} vfremaux/moodle-format_page
 
       - name: Install moodle-plugin-ci

@@ -34,8 +34,6 @@ use format_page\block_scope;
 
 require_once($CFG->dirroot.'/blocks/page_module/lib.php');
 require_once($CFG->dirroot.'/lib/completionlib.php');
-require_once($CFG->dirroot.'/course/format/page/classes/page.class.php');
-require_once($CFG->dirroot.'/course/format/page/classes/block_scope.php');
 
 /**
  * Block class definition
@@ -52,7 +50,6 @@ require_once($CFG->dirroot.'/course/format/page/classes/block_scope.php');
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class block_page_module extends block_base {
-
     /** @var Hide block header or not */
     public $hideheader = true;
 

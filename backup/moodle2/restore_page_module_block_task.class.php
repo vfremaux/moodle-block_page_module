@@ -24,13 +24,17 @@
  */
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+
 require_once($CFG->dirroot.'/blocks/page_module/backup/moodle2/restore_page_module_stepslib.php'); // We have structure steps.
 
 /**
  * Specialised restore task for the page_module block
  * (has own DB structures to backup)
  *
- * phpcs:disable moodle.Commenting.ValidTags.Invalid
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class restore_page_module_block_task extends restore_block_task {
@@ -79,6 +83,10 @@ class restore_page_module_block_task extends restore_block_task {
 
     /**
      * Each block will be responsible for his own remapping in is associated pageid.
+     *
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
      */
     public function after_restore() {
         global $DB;
@@ -133,9 +141,6 @@ class restore_page_module_block_task extends restore_block_task {
             $bi = $DB->get_record('block_instances', ['id' => $blockid]);
 
             // Adjust the serialized configdata->cmid to the actualized course module.
-            // Get the configdata.
-
-            // Extract configdata.
             $config = unserialize(base64_decode($bi->configdata ?? ''));
             if (is_object($config) && !empty($config->cmid)) {
                 $config->cmid = $this->get_mappingid('course_module', $config->cmid);
@@ -161,8 +166,7 @@ class restore_page_module_block_task extends restore_block_task {
                 $DB->update_record('block_instances', $bi);
             }
 
-            // Get old positions and update default region wich is the only positionning
-            // reference.
+            // Get old positions and update default region, which is the only positioning reference.
             $params = ['blockinstanceid' => $blockid];
             $positions = $DB->get_records('block_positions', $params);
             // Should be essentially be one...

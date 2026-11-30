@@ -27,12 +27,10 @@
  * Form class
  */
 class block_page_module_edit_form extends block_edit_form {
-
     /**
      * Standard definition.
      */
     protected function specific_definition($mform) {
-
         $config = get_config('block_page_module');
 
         $mform->addElement('header', 'configheader', get_string('page_module_settings', 'block_page_module'));

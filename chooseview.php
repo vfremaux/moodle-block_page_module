@@ -24,7 +24,8 @@
  */
 
 require('../../config.php');
-require_once($CFG->dirroot.'/blocks/page_module/chooseview_form.php');
+
+use block_page_module\form\chooseview_form;
 
 $id = required_param('id', PARAM_INT); // Course ID.
 $instanceid = required_param('instance', PARAM_INT); // Block instance ID.
