@@ -44,4 +44,3 @@ $key = 'block_page_module/individualizewithtimes';
 $label = get_string('individualizewithtimes', 'block_page_module');
 $desc = get_string('configindividualizewithtimes', 'block_page_module');
 $settings->add(new admin_setting_configcheckbox($key, $label, $desc, true));
-

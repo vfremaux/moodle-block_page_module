@@ -25,6 +25,7 @@
 
 /**
  * Standard upgrade.
+ * @param int $oldversion
  */
 function xmldb_block_page_module_upgrade($oldversion = 0) {
     global $DB;
@@ -68,7 +69,6 @@ function xmldb_block_page_module_upgrade($oldversion = 0) {
     }
 
     if ($oldversion < 2025120100) {
-
         // Define table block_page_module_access to be renamed to block_page_module_access.
         $table = new xmldb_table('block_page_module_access');
 

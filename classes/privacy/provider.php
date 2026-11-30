@@ -29,7 +29,6 @@ namespace block_page_module\privacy;
  * Null provider.
  */
 class provider implements \core_privacy\local\metadata\null_provider {
-
     /**
      * Get the language string identifier with the component's language
      * file to explain why this plugin stores no data.

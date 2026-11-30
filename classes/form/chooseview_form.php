@@ -22,15 +22,23 @@
  * @copyright       2016 onwards Valery Fremaux (valery.fremaux@gmail.com)
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+namespace block_page_module\form;
+
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir.'/formslib.php');
 
+use moodleform;
+
 /**
  * Form class.
  */
-class ChooseView_Form extends moodleform {
-
+class chooseview_form extends moodleform {
     /**
      * Standard definition
      */
@@ -46,12 +54,14 @@ class ChooseView_Form extends moodleform {
 
         if ($result !== false && is_array($result)) {
             // Get all of the variables out.
-            list($theblock->cm,
+            [
+                $theblock->cm,
                  $theblock->module,
                  $theblock->moduleinstance,
                  $theblock->course,
                  $theblock->coursepage,
-                 $theblock->baseurl) = $result;
+                 $theblock->baseurl,
+            ] = $result;
         }
 
         $views = $theblock->get_views();
@@ -77,7 +87,7 @@ class ChooseView_Form extends moodleform {
                     $modname = $viewfile;
                     $viewname = '';
                 } else {
-                    list($modname, $viewname) = explode('/', $view);
+                    [$modname, $viewname] = explode('/', $view);
                     if ($viewname != 'default') {
                         $viewname = '_'.$viewname;
                     } else {
@@ -86,7 +96,7 @@ class ChooseView_Form extends moodleform {
                     include_once($CFG->dirroot.'/mod/'.$modname.'/pageitem'.$viewname.'.php');
                 }
                 $fakeblock = clone($theblock);
-                $fakeblock->content = new StdClass;
+                $fakeblock->content = new StdClass();
                 $func = $modname.$viewname.'_set_instance';
                 $func($fakeblock);
                 if (empty($fakeblock->content->text)) {
