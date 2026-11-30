@@ -232,7 +232,7 @@ function block_page_module_hook($moduleview, $method, $args = []) {
         $module = $moduleview;
         $view = '';
     } else {
-        list($module, $view) = explode('/', $moduleview);
+        [$module, $view] = explode('/', $moduleview);
     }
 
     if ($view != 'default' && !empty($view)) {

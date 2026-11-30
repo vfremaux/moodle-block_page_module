@@ -27,11 +27,13 @@
  * format_page_item record ID, so DO NOT USE
  * unless you know what your doing.
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 use format_page\course_page;
 use format_page\block_scope;
 
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
@@ -159,6 +161,9 @@ class block_page_module extends block_base {
 
     /**
      * Serialize and store config data
+     * @param object $data
+     * @param object $nolongerused
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
     public function instance_config_save($data, $nolongerused = false) {
         if (!isset($data->showactivityname)) {
@@ -321,7 +326,7 @@ class block_page_module extends block_base {
             return $this->content;
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
         $this->content->text = '';
         $this->content->footer = '';
 
@@ -567,7 +572,7 @@ class block_page_module extends block_base {
     /**
      * checks if a user id has an individualisation mark for this module. the marker is a negative "hiding' mark.
      * @param int $userid the user ID
-     * @param object $cm the course module. If not provided, takes the current Course Module ID in local configuration.
+     * @param object|null $cm the course module. If not provided, takes the current Course Module ID in local configuration.
      */
     public function has_user_access($userid, $cm = null) {
         global $DB;
