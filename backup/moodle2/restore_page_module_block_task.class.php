@@ -178,7 +178,6 @@ class restore_page_module_block_task extends restore_block_task {
 
             // Remove all positions for paged blocks.
             $DB->delete_records('block_positions', ['blockinstanceid' => $blockid]);
-
         } else {
             $this->get_logger()->process("Failed in finding pageitem for block $oldblockid. ", backup::LOG_ERROR);
         }
@@ -198,9 +197,10 @@ class restore_page_module_block_task extends restore_block_task {
 
     /**
      * Return the complete mapping from the given itemname, itemid
+     * @param string $itemname
+     * @param int $oldid
      */
     public function get_mapping($itemname, $oldid) {
         return restore_dbops::get_backup_ids_record($this->plan->get_restoreid(), $itemname, $oldid);
     }
 }
-

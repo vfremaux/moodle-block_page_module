@@ -69,6 +69,7 @@ class backup_page_module_block_task extends backup_block_task {
 
     /**
      * No special encoding of links.
+     * @param string $content
      */
     public static function encode_content_links($content) {
         return $content;

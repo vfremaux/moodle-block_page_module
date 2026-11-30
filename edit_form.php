@@ -29,6 +29,7 @@
 class block_page_module_edit_form extends block_edit_form {
     /**
      * Standard definition.
+     * @param object $mform
      */
     protected function specific_definition($mform) {
         $config = get_config('block_page_module');

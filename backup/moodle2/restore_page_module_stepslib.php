@@ -31,7 +31,6 @@
  * Define the complete page_module structure for restore
  */
 class restore_page_module_block_structure_step extends restore_structure_step {
-
     /**
      * Define structure for restoring
      */
@@ -47,6 +46,7 @@ class restore_page_module_block_structure_step extends restore_structure_step {
 
     /**
      * Process the block instance record.
+     * @param object $data
      */
     public function process_block($data) {
         return $data;

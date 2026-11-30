@@ -25,6 +25,10 @@
 
 require('../../config.php');
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 use block_page_module\form\chooseview_form;
 
 $id = required_param('id', PARAM_INT); // Course ID.
@@ -67,9 +71,8 @@ echo $OUTPUT->header();
 
 echo $OUTPUT->heading(get_string('chooseview', 'block_page_module'));
 
-$data = new StdClass;
+$data = new StdClass();
 $data->chooseview = ''.@$theblock->config->view;
 $mform->set_data($data);
 $mform->display();
-
 echo $OUTPUT->footer();

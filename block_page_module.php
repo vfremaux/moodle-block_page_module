@@ -32,6 +32,10 @@ defined('MOODLE_INTERNAL') || die();
 use format_page\course_page;
 use format_page\block_scope;
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 require_once($CFG->dirroot.'/blocks/page_module/lib.php');
 require_once($CFG->dirroot.'/lib/completionlib.php');
 require_once($CFG->dirroot.'/course/format/page/lib.php');
@@ -109,8 +113,10 @@ class block_page_module extends block_base {
     public function specialization() {
         global $DB;
 
-        if (empty($this->config->cmid) ||
-                !$DB->record_exists('course_modules', ['id' => $this->config->cmid])) {
+        if (
+            empty($this->config->cmid) ||
+            !$DB->record_exists('course_modules', ['id' => $this->config->cmid])
+        ) {
             if (!isset($this->config)) {
                 $this->config = new StdClass();
             }
@@ -145,7 +151,7 @@ class block_page_module extends block_base {
     }
 
     /**
-     *
+     * Standard check if block has global config.
      */
     public function has_config() {
         return true;

@@ -25,11 +25,20 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-define('BLOCK_PAGE_MODULE_TRACE_ERRORS', 1); // Errors should be always traced when trace is on.
-define('BLOCK_PAGE_MODULE_TRACE_NOTICE', 3); // Notices are important notices in normal execution.
-define('BLOCK_PAGE_MODULE_TRACE_DEBUG', 5); // Debug are debug time notices that should be burried in debug_fine level when debug is ok.
-define('BLOCK_PAGE_MODULE_TRACE_DATA', 8); // Data level is when requiring to see data structures content.
-define('BLOCK_PAGE_MODULE_TRACE_DEBUG_FINE', 10); // Debug fine are control points we want to keep when code is refactored and debug needs to be reactivated.
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
+// Errors should be always traced when trace is on.
+define('BLOCK_PAGE_MODULE_TRACE_ERRORS', 1);
+// Notices are important notices in normal execution.
+define('BLOCK_PAGE_MODULE_TRACE_NOTICE', 3);
+// Debug are debug time notices that should be burried in debug_fine level when debug is ok.
+define('BLOCK_PAGE_MODULE_TRACE_DEBUG', 5);
+// Data level is when requiring to see data structures content.
+define('BLOCK_PAGE_MODULE_TRACE_DATA', 8);
+// Debug fine are control points we want to keep when code is refactored and debug needs to be reactivated.
+define('BLOCK_PAGE_MODULE_TRACE_DEBUG_FINE', 10);
 
 use format_page\course_page;
 
@@ -258,7 +267,6 @@ function block_page_module_hook($moduleview, $method, $args = []) {
             } catch (\Throwable $t) {
                 $msg = "Page item hook $function failed in $path : ".$t->getMessage().' at '.$t->getFile().':'.$t->getLine();
                 debugging($msg, DEBUG_DEVELOPER);
-                error_log($msg);
                 block_page_module_debug_trace($msg, BLOCK_PAGE_MODULE_TRACE_ERRORS);
                 $result = false;
                 break;

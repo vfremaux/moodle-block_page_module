@@ -25,6 +25,10 @@
 
 namespace block_page_module\form;
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir.'/formslib.php');
@@ -83,7 +87,7 @@ class chooseview_form extends moodleform {
                     $modname = $viewfile;
                     $viewname = '';
                 } else {
-                    list($modname, $viewname) = explode('/', $view);
+                    [$modname, $viewname] = explode('/', $view);
                     if ($viewname != 'default') {
                         $viewname = '_'.$viewname;
                     } else {
