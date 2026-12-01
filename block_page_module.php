@@ -27,13 +27,20 @@
  * format_page_item record ID, so DO NOT USE
  * unless you know what your doing.
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 use format_page\course_page;
+use format_page\block_scope;
+
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 require_once($CFG->dirroot.'/blocks/page_module/lib.php');
 require_once($CFG->dirroot.'/lib/completionlib.php');
-require_once($CFG->dirroot.'/course/format/page/classes/page.class.php');
+require_once($CFG->dirroot.'/course/format/page/lib.php');
 
 /**
  * Block class definition
@@ -50,18 +57,40 @@ require_once($CFG->dirroot.'/course/format/page/classes/page.class.php');
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class block_page_module extends block_base {
-
     /** @var Hide block header or not */
     public $hideheader = true;
 
+    /*
+     * The following attributes are the public context given to the pageitem hooks
+     * (mod/<name>/pageitem*.php, format/page/plugins/*.php) through the $block reference. They MUST stay public.
+     */
+
     /** @var a cache for course modinfo */
-    protected $modinfo;
+    public $modinfo;
 
     /** @var a cache for coursemodinfo */
-    protected $coursemodinfo;
+    public $coursemodinfo;
 
     /** @var a local cache for completion info */
-    protected $completioninfo;
+    public $completioninfo;
+
+    /** @var object $cm the course module */
+    public $cm;
+
+    /** @var object $module the activity module record */
+    public $module;
+
+    /** @var object $moduleinstance the activity instance */
+    public $moduleinstance;
+
+    /** @var object $course the course */
+    public $course;
+
+    /** @var object $coursepage */
+    public $coursepage;
+
+    /** @var mixed $baseurl */
+    public $baseurl;
 
     /**
      * Sets default title and version.
@@ -86,8 +115,10 @@ class block_page_module extends block_base {
     public function specialization() {
         global $DB;
 
-        if (empty($this->config->cmid) ||
-                !$DB->record_exists('course_modules', ['id' => $this->config->cmid])) {
+        if (
+            empty($this->config->cmid) ||
+            !$DB->record_exists('course_modules', ['id' => $this->config->cmid])
+        ) {
             if (!isset($this->config)) {
                 $this->config = new StdClass();
             }
@@ -96,10 +127,15 @@ class block_page_module extends block_base {
             $result = block_page_module_init($this->config->cmid);
 
             if ($result !== false && is_array($result)) {
-
                 // Get all of the variables out.
-                list($this->cm,     $this->module, $this->moduleinstance,
-                     $this->course, $this->coursepage,   $this->baseurl) = $result;
+                [
+                    $this->cm,
+                    $this->module,
+                    $this->moduleinstance,
+                    $this->course,
+                    $this->coursepage,
+                    $this->baseurl,
+                ] = $result;
 
                 if (!empty($this->config->showactivityname)) {
                     $this->title = format_string($this->moduleinstance->name);
@@ -117,7 +153,7 @@ class block_page_module extends block_base {
     }
 
     /**
-     *
+     * Standard check if block has global config.
      */
     public function has_config() {
         return true;
@@ -125,14 +161,24 @@ class block_page_module extends block_base {
 
     /**
      * Serialize and store config data
+     * @param object $data
+     * @param object $nolongerused
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
     public function instance_config_save($data, $nolongerused = false) {
-
         if (!isset($data->showactivityname)) {
             $data->showactivityname = 0;
         }
         $config = clone($data);
+        $previouspattern = $this->instance->subpagepattern ?? null;
         parent::instance_config_save($config, $nolongerused);
+
+        // A core save (block edit form) may have wiped the page scope of this instance
+        // (subpagepattern NULL, pagetypepattern '*'...). Restore it. This runs whatever block
+        // manager is active (eg. dynamic form submission through the standard block_manager).
+        if (!empty($this->instance->id)) {
+            block_scope::enforce_page_scope($this->instance->id, $previouspattern);
+        }
     }
 
     /**
@@ -143,14 +189,31 @@ class block_page_module extends block_base {
     public function get_content_for_output($output) {
         global $COURSE, $SESSION;
 
+        // General rule : a page module only lives on effective page format course pages.
+        // Never render it on annex pages (user/index.php, module pages, reports...) even if the
+        // block instance was (mis)loaded there by a standard block manager.
+        if (!block_scope::is_effective_course_page($this->page)) {
+            return null;
+        }
+
         $coursecontext = context_course::instance($COURSE->id);
+
+        if (class_exists('format_page', false)) {
+            \format_page::memory_guard('block_page_module::get_content_for_output cmid '.($this->config->cmid ?? 0));
+        }
 
         $result = block_page_module_init($this->config->cmid);
 
         if ($result !== false && is_array($result)) {
             // Get all of the variables out.
-            list($this->cm,     $this->module, $this->moduleinstance,
-                 $this->course, $this->coursepage,   $this->baseurl) = $result;
+            [
+                $this->cm,
+                $this->module,
+                $this->moduleinstance,
+                $this->course,
+                $this->coursepage,
+                $this->baseurl,
+            ] = $result;
         }
 
         $debug = optional_param('debug', '', PARAM_INT);
@@ -198,18 +261,25 @@ class block_page_module extends block_base {
         if ($COURSE->format == 'page') {
             $pageid = str_replace('page-', '', $this->instance->subpagepattern);
             $page = course_page::get($pageid);
+            // A page of another course (cross course reference) or a missing page is ignored.
+            if (!empty($page) && ($page->courseid != $COURSE->id)) {
+                $page = null;
+            }
             // Let unpaged pass as "all pages blocks".
             if (empty($page)) {
                 $page = course_page::get_current_page($COURSE->id);
             }
             $context = context::instance_by_id($this->instance->parentcontextid);
-            if ($page->protected && !has_capability('format/page:editprotectedpages', $context)) {
+            if (!empty($page) && $page->protected && !has_capability('format/page:editprotectedpages', $context)) {
                 return $bc;
             }
         }
 
         // Add some additional controls.
-        if ($this->page->user_is_editing() && has_capability('moodle/course:manageactivities', $coursecontext)) {
+        if (
+            $this->page->user_is_editing() &&
+            has_capability('moodle/course:manageactivities', $coursecontext)
+        ) {
             $str = get_string('editmodule', 'block_page_module');
             $url = new moodle_url('/course/modedit.php', ['update' => $this->config->cmid]);
             $icon = new pix_icon('t/edit', $str, 'moodle', ['class' => 'iconsmall', 'title' => '']);
@@ -217,11 +287,13 @@ class block_page_module extends block_base {
             $bc->controls[] = new action_menu_link_secondary($url, $icon, $str, $attributes);
 
             $str = get_string('copymodule', 'block_page_module');
-            $params = ['id' => $COURSE->id,
-                            'sesskey' => sesskey(),
-                            'duplicate' => $this->config->cmid,
-                            'section' => $page->get_section(), // Carefull to that.
-                            'insertinpage' => $page->id];
+            $params = [
+                'id' => $COURSE->id,
+                'sesskey' => sesskey(),
+                'duplicate' => $this->config->cmid,
+                'section' => $page->get_section(), // Carefull to that.
+                'insertinpage' => $page->id,
+            ];
             $url = new moodle_url('/course/format/page/mod.php', $params);
             $icon = new pix_icon('t/copy', $str, 'moodle', ['class' => 'iconsmall', 'title' => '']);
             $attributes = ['class' => 'editing_edit'];
@@ -248,19 +320,27 @@ class block_page_module extends block_base {
      * @return object
      */
     public function get_content() {
-        global $USER, $COURSE, $CFG;
-
-        // This contains an alterated course renderer embedded.
-        $renderer = $this->page->get_renderer('format_page');
-        $debug = optional_param('debug', false, PARAM_BOOL);
+        global $USER, $COURSE, $CFG, $OUTPUT, $DB;
 
         if ($this->content !== null) {
             return $this->content;
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
         $this->content->text = '';
         $this->content->footer = '';
+
+        /*
+         * The format_page renderer can only be built in the context of a format_page course page.
+         * The block may be asked for its content in other contexts (site level pages, reports, or courses
+         * using another format), where it must stay silent instead of making the whole page fail.
+         */
+        if (($COURSE->format != 'page') || !course_page::get_current_page($COURSE->id)) {
+            return $this->content;
+        }
+
+        // This contains an alterated course renderer embedded.
+        $renderer = $this->page->get_renderer('format_page');
 
         if (empty($this->instance) || !$this->config->cmid) {
             return $this->content;
@@ -270,21 +350,36 @@ class block_page_module extends block_base {
         $result = block_page_module_init($this->config->cmid);
 
         if ($result !== false && is_array($result)) {
-
             // Get all of the variables out.
-            list($this->cm,
-                 $this->module,
-                 $this->moduleinstance,
-                 $this->course,
-                 $this->coursepage,
-                 $this->baseurl) = $result;
+            [
+                $this->cm,
+                $this->module,
+                $this->moduleinstance,
+                $this->course,
+                $this->coursepage,
+                $this->baseurl,
+            ] = $result;
 
             $coursemodinfo = get_fast_modinfo($this->course);
             try {
                 $mod = $coursemodinfo->get_cm($this->config->cmid);
             } catch (Exception $ex) {
-                // Second try, after course modinfo rebuild.
-                rebuild_course_cache($COURSE->id);
+                /*
+                 * Second try, after course modinfo rebuild. The rebuild is only worth it if the cm really
+                 * belongs to this course (stale cache). A cm of another course or a deleted cm will never
+                 * be found, and rebuilding the cache at each view for each such block is a performance and
+                 * memory hog, for all users. Rebuild at most once per request.
+                 */
+                static $rebuilt = false;
+                static $cmcourses = [];
+                if (!array_key_exists($this->config->cmid, $cmcourses)) {
+                    $cmcourses[$this->config->cmid] = $DB->get_field('course_modules', 'course', ['id' => $this->config->cmid]);
+                }
+                if (!$rebuilt && $cmcourses[$this->config->cmid] == $COURSE->id) {
+                    rebuild_course_cache($COURSE->id);
+                    $rebuilt = true;
+                    $coursemodinfo = get_fast_modinfo($this->course);
+                }
                 try {
                     $mod = $coursemodinfo->get_cm($this->config->cmid);
                 } catch (Exception $ex) {
@@ -308,7 +403,8 @@ class block_page_module extends block_base {
              * it is used in the page module instance.
              */
             $pagesection = $this->coursepage->get_pagesection();
-            if ($pagesection) {
+            if ($pagesection && format_page_core_patched('cmsection')) {
+                // Without the core patch, cm_info refuses (with a debugging message) any property change.
                 $mod->section = $pagesection->id;
             }
 
@@ -316,24 +412,26 @@ class block_page_module extends block_base {
                     && $mod->uservisible
                             && $this->has_user_access($USER->id, $this->cm)
                                     && empty($mod->availableinfo);
+            $coursecontext = context_course::instance($this->course->id);
+            $canseeinvisible = has_capability('moodle/course:viewhiddenactivities', $coursecontext);
 
-            $modulevisiblestatic = $this->instance->visible && $mod->visible;
-            $debug = optional_param('debug', false, PARAM_BOOL);
-            if ($debug && $CFG->debug > DEBUG_NORMAL) {
+            $modulevisiblestatic = $this->instance->visible && $mod->visible && empty($mod->availableinfo);
+            $debug = optional_param('pagedebug', false, PARAM_BOOL);
+            if ($debug && ($CFG->debug >= DEBUG_NORMAL)) {
                 echo '<pre>';
                 echo "Block instance {$this->instance->id} is visible : {$this->instance->visible}\n";
+                echo "Module name : {$mod->modname}\n";
                 echo "Module instance {$this->cm->id} is visible (dynamic) : {$mod->uservisible}\n";
                 echo "Module instance {$this->cm->id} is visible (static) : {$modulevisiblestatic}\n";
+                echo "Can see hidden {$this->course->id} : {$canseeinvisible}\n";
                 echo "User has access (format page specific) : ".$this->has_user_access($USER->id, $this->cm)."\n";
                 echo "Availability restrictions : " . $mod->availableinfo."\n";
                 echo "<b>Resulting :</b> " . $modulevisible."\n";
                 echo '</pre>';
             }
 
-            $coursecontext = context_course::instance($this->course->id);
-
-            // Visible modules, but not accessible should remain visible.
-            if ($modulevisiblestatic || has_capability('moodle/course:viewhiddenactivities', $coursecontext)) {
+            // Visible modules, but not accessible should be .
+            if ($modulevisible || $canseeinvisible) {
                 // Default: set title to instance name.
                 $this->title = format_string($this->moduleinstance->name);
 
@@ -342,34 +440,55 @@ class block_page_module extends block_base {
                 $displayoptions = [];
                 if (!empty($this->config->view)) {
                     // This calls an alternate view of a CM.
-                    if ($debug && $CFG->debug = DEBUG_DEVELOPER) {
+                    if ($debug && ($CFG->debug == DEBUG_DEVELOPER)) {
                         echo "Getting view {$this->config->view} for {$this->title} ";
                     }
                     block_page_module_hook($this->config->view, 'set_instance', [&$this]);
                 } else {
                     // This calls the "standard" view of a CM.
-                    if ($debug && $CFG->debug = DEBUG_DEVELOPER) {
-                        echo "Getting default view for {$this->title} ";
+                    if ($debug && ($CFG->debug == DEBUG_DEVELOPER)) {
+                        echo "Debug: Getting default view for {$this->title} ";
                     }
                     block_page_module_hook($this->module->name.'/default', 'set_instance', [&$this]);
                 }
 
                 // No hook could make the content, probably not pageable module, so use the standard cm rendering.
-                if (empty($this->content->text) && array_key_exists($this->config->cmid, $this->coursemodinfo->cms)) {
-                    if ($debug && $CFG->debug = DEBUG_DEVELOPER) {
-                        echo "Printing cm in standard way as last chance for {$this->title} ";
+                if (
+                    empty($this->content->text) &&
+                    array_key_exists($this->config->cmid, $this->coursemodinfo->cms)
+                ) {
+                    if ($debug && ($CFG->debug == DEBUG_DEVELOPER)) {
+                        echo "Debug: Printing cm in standard way as last chance for {$this->title} ";
                     }
                     $cm = $this->coursemodinfo->cms[$this->cm->id];
                     $this->content->text .= $renderer->print_cm($COURSE, $cm, $displayoptions);
                 }
 
                 // Important : next instruction REPLACES content. Not appending.
+                // Might be totally useless.
+                // @todo rexamine and delete code.
                 if (array_key_exists($this->cm->id, $this->coursemodinfo->cms)) {
                     $cm = $this->coursemodinfo->cms[$this->cm->id];
                     // M4 : completion is handled inside cm template.
                     $this->content->text = $this->content->text;
                 }
             }
+
+            if (!empty($mod->availableinfo)) {
+                $availabilitytext = '<div class="activity-availability availabilityinfo isrestricted isfullinfo">';
+                $availabilitytext .= '<i class="icon fa fa-lock fa-fw " aria-hidden="true"></i>';
+                if ($mod->availableinfo instanceof \core_availability_multiple_messages) {
+                    $availabilityinfo = new core_availability\output\availability_info($mod->availableinfo);
+                    $availabilitytext .= $OUTPUT->render($availabilityinfo).'</div>';
+                } else {
+                    $availabilitytext .= $mod->availableinfo.'</div>';
+                }
+                $this->content->text = $availabilitytext.$this->content->text;
+            }
+        }
+
+        if (!$this->cm->visible) {
+            $this->content->text = '<div class="dimmed">'.$this->content->text.'</div>';
         }
 
         if (!$result && empty($this->content->text)) {
@@ -389,18 +508,19 @@ class block_page_module extends block_base {
         $result = block_page_module_init($this->config->cmid);
 
         if ($result !== false && is_array($result)) {
-
             // Get all of the variables out.
-            list($this->cm,
-                 $this->module,
-                 $this->moduleinstance,
-                 $this->course,
-                 $this->coursepage,
-                 $this->baseurl) = $result;
+            [
+                $this->cm,
+                $this->module,
+                $this->moduleinstance,
+                $this->course,
+                $this->coursepage,
+                $this->baseurl,
+            ] = $result;
         }
 
         $extraclasses = '';
-        if ($COURSE->format == 'page' && $this->page->user_is_editing()) {
+        if (($COURSE->format == 'page') && $this->page->user_is_editing()) {
             $pageid = str_replace('page-', '', $this->instance->subpagepattern);
             if (!$pageid) {
                 // This is a "all pages block".
@@ -452,13 +572,13 @@ class block_page_module extends block_base {
     /**
      * checks if a user id has an individualisation mark for this module. the marker is a negative "hiding' mark.
      * @param int $userid the user ID
-     * @param object $cm the course module. If not provided, takes the current Course Module ID in local configuration.
+     * @param object|null $cm the course module. If not provided, takes the current Course Module ID in local configuration.
      */
     public function has_user_access($userid, $cm = null) {
         global $DB;
 
         if (is_null($cm)) {
-            $cm = new StdClass;
+            $cm = new StdClass();
             $cm->id = $this->config->cmid;
         }
 

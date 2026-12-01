@@ -25,11 +25,20 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-define('BLOCK_PAGE_MODULE_TRACE_ERRORS', 1); // Errors should be always traced when trace is on.
-define('BLOCK_PAGE_MODULE_TRACE_NOTICE', 3); // Notices are important notices in normal execution.
-define('BLOCK_PAGE_MODULE_TRACE_DEBUG', 5); // Debug are debug time notices that should be burried in debug_fine level when debug is ok.
-define('BLOCK_PAGE_MODULE_TRACE_DATA', 8); // Data level is when requiring to see data structures content.
-define('BLOCK_PAGE_MODULE_TRACE_DEBUG_FINE', 10); // Debug fine are control points we want to keep when code is refactored and debug needs to be reactivated.
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
+// Errors should be always traced when trace is on.
+define('BLOCK_PAGE_MODULE_TRACE_ERRORS', 1);
+// Notices are important notices in normal execution.
+define('BLOCK_PAGE_MODULE_TRACE_NOTICE', 3);
+// Debug are debug time notices that should be burried in debug_fine level when debug is ok.
+define('BLOCK_PAGE_MODULE_TRACE_DEBUG', 5);
+// Data level is when requiring to see data structures content.
+define('BLOCK_PAGE_MODULE_TRACE_DATA', 8);
+// Debug fine are control points we want to keep when code is refactored and debug needs to be reactivated.
+define('BLOCK_PAGE_MODULE_TRACE_DEBUG_FINE', 10);
 
 use format_page\course_page;
 
@@ -58,10 +67,8 @@ function block_page_module_init($cmid) {
     $baseurl = '';
 
     if (!$page) {
-        include_once($CFG->dirroot.'/course/format/page/classes/page.class.php');
-
         if (!$page = course_page::get_current_page()) {
-            $page = new stdClass;
+            $page = new stdClass();
             $page->id = 0;
         }
 
@@ -95,7 +102,7 @@ function block_page_module_init($cmid) {
                     }
                     $instances = [];
                     foreach ($mods as $modname => $instanceids) {
-                        if ($records = $DB->get_records_list($modname, 'id', implode(',', $instanceids))) {
+                        if ($records = $DB->get_records_list($modname, 'id', $instanceids)) {
                             $instances[$modname] = $records;
                         }
                     }
@@ -197,13 +204,15 @@ function block_page_module_get_instance($name, $id) {
  *
  * Locations where the hook can be located:
  *    mod/modname/pageitem.php
+ *    mod/modname/pageitem{$view}.php // View alternative.
  *    course/format/page/plugins/pageitem.modname.php
+ *    course/format/page/plugins/pageitem{$view}.modname.php // View alternative.
  *
  * If above fail, will call default method in course/format/page/plugins/pageitem.php
  *
- * @param string $module Module name to call the hook for
+ * @param string $moduleview Module view to route to. Views are alternate ways of displaying the module.
  * @param string $method Function that will be called (A prefix will be added)
- * @param mixed $args This will be passed to the hook function
+ * @param mixed $args This will be passed to the hook function, as an array containing the block reference.
  * @return mixed
  */
 function block_page_module_hook($moduleview, $method, $args = []) {
@@ -215,11 +224,15 @@ function block_page_module_hook($moduleview, $method, $args = []) {
         $args = [$args];
     }
 
+    /*
+     * Moduleview can be a simple modulename, routing to default view.
+     * Default view is a pageitem_default.php file residing in the view locations.
+     */
     if (strpos($moduleview, '/') === false) {
         $module = $moduleview;
         $view = '';
     } else {
-        list($module, $view) = explode('/', $moduleview);
+        [$module, $view] = explode('/', $moduleview);
     }
 
     if ($view != 'default' && !empty($view)) {
@@ -228,15 +241,34 @@ function block_page_module_hook($moduleview, $method, $args = []) {
         $view = '';
     }
 
-    // Path and function mappings.
-    $paths = [$CFG->dirroot."/mod/{$module}/pageitem{$view}.php" => "{$module}{$view}_$method",
-                   $CFG->dirroot."/course/format/page/plugins/{$module}{$view}.php" => "{$module}{$view}_$method"];
+    /*
+     * Path and function mappings.
+     * Will usually search first in plugin install directory, then try to
+     * get a default format_page implementation in page format (f.e. for moodle core modules
+     * that do not know anything about paged format).
+     */
+    $paths = [
+        $CFG->dirroot."/mod/{$module}/pageitem{$view}.php" => "{$module}{$view}_$method",
+        $CFG->dirroot."/course/format/page/plugins/{$module}{$view}.php" => "{$module}{$view}_$method",
+    ];
 
     foreach ($paths as $path => $function) {
         if (file_exists($path)) {
-            require_once($path);
-            if (is_callable($function)) {
-                $result = call_user_func_array($function, $args);
+            /*
+             * A faulty hook (missing class, partial deployment, broken module...) must not take down
+             * the whole course page. The block falls back to the standard module rendering.
+             */
+            try {
+                require_once($path);
+                if (is_callable($function)) {
+                    $result = call_user_func_array($function, $args);
+                    break;
+                }
+            } catch (\Throwable $t) {
+                $msg = "Page item hook $function failed in $path : ".$t->getMessage().' at '.$t->getFile().':'.$t->getLine();
+                debugging($msg, DEBUG_DEVELOPER);
+                block_page_module_debug_trace($msg, BLOCK_PAGE_MODULE_TRACE_ERRORS);
+                $result = false;
                 break;
             }
         }
@@ -249,8 +281,22 @@ function block_page_module_hook($moduleview, $method, $args = []) {
  * This function allows the tool_dbcleaner to register integrity checks
  */
 function block_page_module_dbcleaner_add_keys() {
-    $keys = [['block_page_module_access', 'cmid', 'format_page_items', 'id', ''],
-                  ['block_page_module_access', 'userid', 'user', 'id', '']];
+    $keys = [
+        [
+            'block_page_module_access',
+            'cmid',
+            'format_page_items',
+            'id',
+            '',
+        ],
+        [
+            'block_page_module_access',
+            'userid',
+            'user',
+            'id',
+            '',
+        ],
+    ];
 
     return $keys;
 }
