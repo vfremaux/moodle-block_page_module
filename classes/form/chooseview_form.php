@@ -34,6 +34,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir.'/formslib.php');
 
 use moodleform;
+use stdClass;
 
 /**
  * Form class.
@@ -96,14 +97,14 @@ class chooseview_form extends moodleform {
                     include_once($CFG->dirroot.'/mod/'.$modname.'/pageitem'.$viewname.'.php');
                 }
                 $fakeblock = clone($theblock);
-                $fakeblock->content = new StdClass();
+                $fakeblock->content = new stdClass();
                 $func = $modname.$viewname.'_set_instance';
                 $func($fakeblock);
                 if (empty($fakeblock->content->text)) {
                     $emptystr = get_string('emptyview', 'block_page_module');
                     $fakeblock->content->text = '<div class="block-page-module-emptyview">'.$emptystr.'</div>';
                 }
-                $viewcontent = '<div class="block-page-module-view section">'.$fakeblock->content->text.'</div/>';
+                $viewcontent = '<div class="block-page-module-view section">'.$fakeblock->content->text.'</div>';
                 $viewcontent = preg_replace('/<form[^>]*>/', '', $viewcontent);
                 $viewcontent = preg_replace('/<input type="hidden"[^>]*>/', '', $viewcontent);
                 $viewcontent = preg_replace('/<input name="id[^>]*>/', '', $viewcontent);

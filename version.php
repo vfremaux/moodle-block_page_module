@@ -25,6 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 $plugin->version   = 2026113000;        // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100701;        // Requires this Moodle version.
 $plugin->component = 'block_page_module'; // Full name of the plugin (used for diagnostics).
@@ -33,5 +37,5 @@ $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [401, 405];
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0013';
+$plugin->codeincrement = '4.5.0015';
 $plugin->privacy = 'private';
