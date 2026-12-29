@@ -23,7 +23,7 @@ Fix "Cannot access protected property block_page_module::$cm" : the context attr
 
 Increment X.X.0009 (2025120100)
 ===================================
-A page module is only rendered on effective page format course pages (pagetype course-view-page with a format_page layout), never on annex pages (user/index.php, module pages, reports...) even if loaded there by a standard block manager. Saving the block configuration through the core edit form no more detaches the block from its page (subpagepattern restored, see format_page\block_scope). Requires format_page 4.5.0030.
+A page module is only rendered on effective page format course pages (pagetype course-view-page with a format_page layout), never on annex pages (user/index.php, module pages, reports...) even if loaded there by a standard block manager. Saving the block configuration through the core edit form no more detaches the block from its page (subpagepattern restored, see format_page\block_scope). Requires format_page X.X.0030.
 
 Increment X.X.0010 (2025120100)
 ===================================
@@ -36,3 +36,8 @@ Vanilla Moodle (no core patch) : the page section is only forced into the course
 Increment X.X.0015 (2026113000)
 Coding style: the PSR12 operator spacing rules are now disabled at the top of the PHP files, as string concatenations are
 written without spaces. No functional change.
+
+Increment X.X.0016 (2026113000)
+===================================
+Coding style: phpcs and phpmd fixes (docblocks, short arrays, language strings order, unused variables...). No
+functional change.

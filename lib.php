@@ -61,7 +61,7 @@ global $pagemodulecache;
  * @SuppressWarnings(PHPMD.NPathComplexity)
  */
 function block_page_module_init($cmid) {
-    global $COURSE, $CFG, $pagemodulecache, $DB;
+    global $COURSE, $pagemodulecache, $DB;
 
     static $page = false;
     $baseurl = '';

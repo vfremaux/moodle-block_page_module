@@ -55,6 +55,7 @@ require_once($CFG->dirroot.'/course/format/page/lib.php');
  * @SuppressWarnings(PHPMD.TooManyFields)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class block_page_module extends block_base {
     /** @var Hide block header or not */
